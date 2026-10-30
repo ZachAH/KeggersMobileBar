@@ -5,7 +5,7 @@ import { Testimonials } from '../components/Testimonials'
 import { TickerStrip } from '../components/TickerStrip'
 import { useLocations } from '../hooks/useLocations'
 import { useSEO } from '../hooks/useSEO'
-import { formatDate, formatTimeRange, splitLocationsByDate } from '../utils/time'
+import { formatDateRange, formatTimeRange, splitLocationsByDate } from '../utils/time'
 
 const galleryPreview = [
   { src: '/preview/charitable-event.jpg', label: 'Community & Charity Events' },
@@ -234,7 +234,7 @@ export function Home() {
                     <p className="font-semibold">{loc.venue_name}</p>
                     <p className="text-sm text-noir/60">{loc.address}</p>
                     <p className="mt-1 text-sm text-noir/60">
-                      {formatDate(loc.event_date)}
+                      {formatDateRange(loc.event_date, loc.end_date)}
                       {(loc.start_time || loc.end_time) &&
                         ` · ${formatTimeRange(loc.start_time, loc.end_time)}`}
                     </p>

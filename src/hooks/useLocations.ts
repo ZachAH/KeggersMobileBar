@@ -7,6 +7,7 @@ import {
   getDocs,
   orderBy,
   query,
+  updateDoc,
 } from 'firebase/firestore'
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage'
 import { db, storage } from '../lib/firebase'
@@ -43,9 +44,53 @@ export function useCreateLocation() {
 
       await addDoc(collection(db, COLLECTION), {
         ...location,
+        end_date: location.end_date || null,
         image_url,
         image_path,
         created_at: new Date().toISOString(),
+      })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [COLLECTION] }),
+  })
+}
+
+export function useUpdateLocation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      id,
+      imageFile,
+      existingImagePath,
+      removeExistingImage,
+      ...location
+    }: NewAppearanceLocation & {
+      id: string
+      existingImagePath: string | null
+      removeExistingImage?: boolean
+    }) => {
+      let image_url: string | null | undefined
+      let image_path: string | null | undefined
+
+      if (imageFile) {
+        if (existingImagePath) {
+          await deleteObject(ref(storage, existingImagePath)).catch(() => {})
+        }
+        image_path = `locations/${Date.now()}-${imageFile.name}`
+        const storageRef = ref(storage, image_path)
+        await uploadBytes(storageRef, imageFile)
+        image_url = await getDownloadURL(storageRef)
+      } else if (removeExistingImage) {
+        if (existingImagePath) {
+          await deleteObject(ref(storage, existingImagePath)).catch(() => {})
+        }
+        image_url = null
+        image_path = null
+      }
+
+      await updateDoc(doc(db, COLLECTION, id), {
+        ...location,
+        end_date: location.end_date || null,
+        ...(image_url !== undefined ? { image_url, image_path } : {}),
       })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [COLLECTION] }),

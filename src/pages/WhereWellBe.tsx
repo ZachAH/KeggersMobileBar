@@ -3,7 +3,7 @@ import { SectionHeading } from '../components/SectionHeading'
 import { useLocations } from '../hooks/useLocations'
 import { useSEO } from '../hooks/useSEO'
 import type { AppearanceLocation } from '../types/location'
-import { formatDate, formatTimeRange, splitLocationsByDate } from '../utils/time'
+import { formatDateRange, formatTimeRange, splitLocationsByDate } from '../utils/time'
 
 function LocationCard({ loc, isPast }: { loc: AppearanceLocation; isPast?: boolean }) {
   const timeFormatted = formatTimeRange(loc.start_time, loc.end_time)
@@ -32,7 +32,7 @@ function LocationCard({ loc, isPast }: { loc: AppearanceLocation; isPast?: boole
         </div>
         <p className="text-sm text-noir/60">{loc.address}</p>
         <p className="text-sm font-medium text-noir/70">
-          {formatDate(loc.event_date)}
+          {formatDateRange(loc.event_date, loc.end_date)}
           {timeFormatted && ` · ${timeFormatted}`}
         </p>
         {loc.notes && <p className="mt-2 text-sm text-noir/75">{loc.notes}</p>}

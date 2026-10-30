@@ -42,6 +42,22 @@ export function formatDate(dateStr: string): string {
 }
 
 /**
+ * Formats a start and optional end date into a single date or multi-day date range.
+ * e.g. "Saturday, September 5, 2026" or "Saturday, September 5, 2026 – Sunday, September 6, 2026"
+ */
+export function formatDateRange(startDateStr: string, endDateStr?: string | null): string {
+  if (!startDateStr) return ''
+  const cleanStart = startDateStr.split('T')[0]
+  const cleanEnd = endDateStr ? endDateStr.split('T')[0] : ''
+
+  if (!cleanEnd || cleanEnd <= cleanStart) {
+    return formatDate(startDateStr)
+  }
+
+  return `${formatDate(cleanStart)} – ${formatDate(cleanEnd)}`
+}
+
+/**
  * Formats a 24-hour time string ("17:00") or 12-hour string into "5:00 PM".
  * Strips unwanted seconds and ensures 12-hour format with AM/PM.
  */
@@ -93,11 +109,14 @@ export function formatTimeRange(startTime: string, endTime: string): string {
 
 /**
  * Splits locations into upcoming and past based on today's Central Time date.
+ * Multi-day events remain in "upcoming" through their end_date.
  * - Upcoming: ordered from closest upcoming date to furthest (ascending).
  * - Past / Completed: ordered from most recent completed to oldest (descending).
  * - allSorted: combined list from current dates to oldest completed.
  */
-export function splitLocationsByDate<T extends { event_date: string; start_time?: string }>(
+export function splitLocationsByDate<
+  T extends { event_date: string; end_date?: string | null; start_time?: string },
+>(
   locations: T[] | null | undefined,
 ): {
   upcoming: T[]
@@ -110,18 +129,26 @@ export function splitLocationsByDate<T extends { event_date: string; start_time?
 
   const todayStr = getCentralTodayDateString()
 
+  const getEffectiveEndDate = (loc: T) => {
+    const start = loc.event_date ? loc.event_date.split('T')[0] : ''
+    const end = loc.end_date ? loc.end_date.split('T')[0] : ''
+    return end && end >= start ? end : start
+  }
+
   const upcoming = locations
-    .filter((loc) => (loc.event_date ? loc.event_date.split('T')[0] : '') >= todayStr)
+    .filter((loc) => getEffectiveEndDate(loc) >= todayStr)
     .sort(
       (a, b) =>
         (a.event_date || '').localeCompare(b.event_date || '') ||
+        getEffectiveEndDate(a).localeCompare(getEffectiveEndDate(b)) ||
         (a.start_time || '').localeCompare(b.start_time || ''),
     )
 
   const past = locations
-    .filter((loc) => (loc.event_date ? loc.event_date.split('T')[0] : '') < todayStr)
+    .filter((loc) => getEffectiveEndDate(loc) < todayStr)
     .sort(
       (b, a) =>
+        getEffectiveEndDate(b).localeCompare(getEffectiveEndDate(a)) ||
         (b.event_date || '').localeCompare(a.event_date || '') ||
         (b.start_time || '').localeCompare(a.start_time || ''),
     )
