@@ -1,5 +1,6 @@
 import { type FormEvent, useState, useEffect } from 'react'
 import { Breadcrumbs } from '../components/Breadcrumbs'
+import { FacebookIcon, MailIcon, PhoneIcon } from '../components/Icons'
 import { SectionHeading } from '../components/SectionHeading'
 import { useCreateInquiry } from '../hooks/useInquiries'
 import { useSEO } from '../hooks/useSEO'
@@ -66,12 +67,29 @@ export function Contact() {
         Tell us about your event, and we'll follow up to build something elegant together.
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-center text-sm">
-        <a href="mailto:sandy@keggersmobilebar.com" className="text-crimson underline">
-          sandy@keggersmobilebar.com
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm">
+        <a
+          href="tel:+12623435789"
+          className="inline-flex items-center gap-2 text-crimson transition-colors hover:text-noir"
+        >
+          <PhoneIcon className="h-4 w-4 shrink-0" />
+          <span className="underline">262-343-5789</span>
         </a>
-        <a href="tel:+12623435789" className="text-crimson underline">
-          (262) 343-5789
+        <a
+          href="mailto:sandy@keggersmobilebar.com"
+          className="inline-flex items-center gap-2 text-crimson transition-colors hover:text-noir"
+        >
+          <MailIcon className="h-4 w-4 shrink-0" />
+          <span className="underline">sandy@keggersmobilebar.com</span>
+        </a>
+        <a
+          href="https://www.facebook.com/KeggersMobileBarInc"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-crimson transition-colors hover:text-noir"
+        >
+          <FacebookIcon className="h-4 w-4 shrink-0" />
+          <span className="underline">facebook.com/KeggersMobileBarInc</span>
         </a>
       </div>
 
